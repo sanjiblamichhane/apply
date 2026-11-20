@@ -704,7 +704,7 @@
   "error.AUTO_NO_CONFIRMATION": "El portal no confirmó que recibió la solicitud. Revise el portal antes de hacer nada más.",
   "error.AUTO_SEND_UNKNOWN": "apply no sabe si esto se envió. Revise el portal (o su correo electrónico) antes de volver a presentarse.",
   "error.AUTO_RUNNER_FAILED": "Algo falló en el navegador del ejecutor. Vuelva a intentarlo o preséntese usted mismo.",
-  "error.NETWORK": "El servidor de apply no respondió. ¿Está en marcha?",
+  "error.NETWORK": "Sin conexión",
   "settings.model.hint": "apply busca servidores de modelos locales en este equipo. Cada modelo se prueba antes de usarlo, y nada sale de este equipo.",
   "settings.model.in_use": "En uso: {model} en {server}",
   "settings.model.in_use_writing": "Los documentos los escribe {model}.",

@@ -151,8 +151,21 @@ export function CopyView({ api, actions }: { api: ExtensionApi; actions: ReactNo
     const missing = status.code === "TOKEN_SCOPE_MISSING";
     return alone(
       <Alert variant={missing ? "default" : "destructive"} role="alert">
-        <AlertDescription>{missing ? t("ext.copy.scope_missing") : error(status.code)}</AlertDescription>
-        {!missing && <Button variant="outline" className="mt-2" onClick={() => void load(profileId)}>{t("ext.copy.refresh")}</Button>}
+        <AlertDescription className="flex flex-col items-start gap-3">
+          <p>{missing ? t("ext.copy.scope_missing") : error(status.code)}</p>
+          {!missing && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-foreground"
+              disabled={busy}
+              onClick={() => void load(profileId)}
+            >
+              <Renew aria-hidden className={busy ? "size-4 animate-spin motion-reduce:animate-none" : "size-4"} />
+              {t("ext.copy.refresh")}
+            </Button>
+          )}
+        </AlertDescription>
       </Alert>,
     );
   }

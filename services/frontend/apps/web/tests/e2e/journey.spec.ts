@@ -108,7 +108,7 @@ test("list view and the filter live in the URL", async ({ page }) => {
   await page.getByLabel("Filter applications").fill("");
   // Switching view is a step back can undo; typing in the filter isn't (it replaces, not stacks).
   await page.getByRole("button", { name: "Board" }).click();
-  await expect(page.getByRole("region", { name: "Applications" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Applications", exact: true })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/view=list/);
   await expect(page.getByRole("table")).toBeVisible();

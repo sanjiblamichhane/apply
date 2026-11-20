@@ -222,8 +222,8 @@ export const errors = {
     ne: "रनरको ब्राउजरमा केही गडबड भयो। फेरि प्रयास गर्नुहोस्, वा आफैँ आवेदन दिनुहोस्।",
   },
   NETWORK: {
-    en: "apply's server didn't answer. Is it running?",
-    ne: "apply को सर्भरले जवाफ दिएन। के यो चलिरहेको छ?",
+    en: "No connection",
+    ne: "जडान छैन",
   },
 } as const satisfies Record<string, Text>;
 

@@ -7,21 +7,21 @@ authors = [{ name = "sanjiblamichhane" }]
 maintainers = [{ name = "sanjiblamichhane" }]
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi>=0.162",
+    "fastapi>=0.165.0",
     "uvicorn[standard]>=0.54",
-    "pydantic[email]>=2.14",
-    "pydantic-settings>=2.16",
-    "sqlalchemy[asyncio]>=2.1",
+    "pydantic[email]>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "sqlalchemy[asyncio]>=2.1.9",
     "asyncpg>=0.32",
     "alembic>=1.20",
     "httpx>=0.28",
     "beautifulsoup4>=4.15",
     "argon2-cffi>=25.1",
-    "python-ulid>=4.0",
-    "tzdata>=2026.5",
-    "google-cloud-storage>=3.0",
-    "pypdf>=6.21.4,<7",
-    "python-multipart>=0.0.20",
+    "python-ulid>=4.2.0",
+    "tzdata>=2026.6",
+    "google-cloud-storage>=3.17.2",
+    "pypdf>=7.2.0,<8",
+    "python-multipart>=0.0.34",
     "weasyprint>=70.0",
     "tinycss2>=1.5.1",
     "mcp>=2.3",
@@ -33,9 +33,9 @@ apply = "apply.cli:main"
 
 [dependency-groups]
 dev = [
-    "pytest>=9.1",
-    "pytest-asyncio>=1.4",
-    "ruff>=0.17",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
 ]
 
 [project.urls]

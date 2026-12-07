@@ -82,4 +82,5 @@ async def test_a_bucket_that_cant_be_reached_is_a_503_and_health_says_so(client,
         "database": True,
         "storage": True,
         "version": "-",
+        "web_url": rt.settings.public_url.rstrip("/"),
     }

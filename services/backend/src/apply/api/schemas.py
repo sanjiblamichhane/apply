@@ -66,6 +66,7 @@ class Health(BaseModel):
     database: bool
     storage: bool  # the file bucket
     version: str
+    web_url: str = Field(description="The web app (APPLY_PUBLIC_URL), for a link to it before signing in")
 
 
 class ModelStatus(BaseModel):

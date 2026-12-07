@@ -57,3 +57,12 @@ test("a token for an AI agent can't record submissions", async ({ page }) => {
   await section.getByRole("button", { name: "Done" }).click();
   await expect(section.getByRole("listitem").filter({ hasText: "AI agent" }).first()).toBeVisible();
 });
+
+test("the extension's link, /settings#extension, opens Settings at the tokens", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 }); // short, so the section starts below the fold
+  await signIn(page);
+  await page.goto("/settings#extension");
+  const heading = page.getByRole("heading", { level: 2, name: "Extension and AI agents" });
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport();
+});

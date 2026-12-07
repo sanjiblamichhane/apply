@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, cn, ScrollArea } from "@apply/ui";
+import { Button, cn, ScrollArea, Tooltip, TooltipContent, TooltipTrigger } from "@apply/ui";
 import { Search, WarningAlt } from "@apply/ui/icons";
 import { type ComponentType, type InputHTMLAttributes, type ReactNode, useId } from "react";
 
@@ -11,7 +11,8 @@ export function VisuallyHidden({ children }: { children: ReactNode }) {
 
 /**
  * A page's title, what it's for, and its actions: the page's h1, or an h2 when it shares the screen with a
- * detail that holds the h1 (a split view).
+ * detail that holds the h1 (a split view). The actions share the title's line (wrapping under it only when the
+ * screen is too narrow for both); what the page is for goes below them.
  */
 export function PageHeader({ title, description, actions, help, className, level = 1 }: {
   title: ReactNode;
@@ -24,15 +25,15 @@ export function PageHeader({ title, description, actions, help, className, level
 }) {
   const Heading = level === 1 ? "h1" : "h2";
   return (
-    <header className={cn("flex flex-wrap items-start justify-between gap-4", className)}>
-      <div className="min-w-0 space-y-1">
-        <div className="flex items-center gap-1">
+    <header className={cn("space-y-1", className)}>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="flex min-w-0 items-center gap-1">
           <Heading className="text-2xl font-semibold tracking-tight">{title}</Heading>
           {help}
         </div>
-        {description ? <p className="max-w-prose text-sm text-muted-foreground">{description}</p> : null}
+        {actions ? <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2">{actions}</div> : null}
       </div>
-      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+      {description ? <p className="max-w-prose text-sm text-muted-foreground">{description}</p> : null}
     </header>
   );
 }
@@ -94,30 +95,43 @@ export interface ViewOption<V extends string> {
   icon?: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
 }
 
-/** Board or list: a segmented control. Each option is a toggle button that says which one is on. */
-export function ViewSwitcher<V extends string>({ label, options, value, onChange }: {
+/**
+ * Board or list: a segmented control. Each option is a toggle button that says which one is on. ``compact``
+ * (where room is short) shows only the icons: each keeps its name, for screen readers and in a tooltip.
+ */
+export function ViewSwitcher<V extends string>({ label, options, value, onChange, compact = false }: {
   label: string;
   options: ViewOption<V>[];
   value: V;
   onChange: (value: V) => void;
+  compact?: boolean;
 }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex rounded-md border border-input p-0.5">
-      {options.map(({ value: option, label: text, icon: Icon }) => (
-        <button
-          key={option}
-          type="button"
-          aria-pressed={option === value}
-          onClick={() => onChange(option)}
-          className={cn(
-            "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded px-3 text-sm font-medium",
-            option === value ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted",
-          )}
-        >
-          {Icon ? <Icon className="size-4" aria-hidden /> : null}
-          <span>{text}</span>
-        </button>
-      ))}
+    <div role="group" aria-label={label} className="inline-flex shrink-0 rounded-md border border-input p-0.5">
+      {options.map(({ value: option, label: text, icon: Icon }) => {
+        const button = (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={option === value}
+            onClick={() => onChange(option)}
+            className={cn(
+              "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded text-sm font-medium",
+              compact && Icon ? "px-0" : "px-3",
+              option === value ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted",
+            )}
+          >
+            {Icon ? <Icon className="size-4" aria-hidden /> : null}
+            <span className={compact && Icon ? "sr-only" : undefined}>{text}</span>
+          </button>
+        );
+        return compact && Icon ? (
+          <Tooltip key={option}>
+            <TooltipTrigger asChild>{button}</TooltipTrigger>
+            <TooltipContent side="bottom">{text}</TooltipContent>
+          </Tooltip>
+        ) : button;
+      })}
     </div>
   );
 }
@@ -140,8 +154,10 @@ export function SplitView({ primary, detail, detailLabel }: {
 }) {
   if (!detail) return <div className="min-w-0">{primary}</div>;
   // The page's own area, less <main>'s padding (py-6): the split fills what's on screen, so the page has nothing
-  // left to scroll. The panes keep a little room inside for focus rings and the bar.
-  const pane = "overscroll-contain px-1 xl:pe-3";
+  // left to scroll. The panes keep a little room inside for focus rings and the bar. Narrower, the detail is part of
+  // the page and has nothing of its own to scroll: it must not hold on to the wheel (overscroll-contain would), or
+  // the page under it can't be scrolled at all.
+  const pane = "px-1 xl:overscroll-contain xl:pe-3";
   return (
     <div data-testid="split" className="grid min-h-0 gap-6 xl:h-[calc(100dvh-3rem)] xl:grid-cols-[minmax(0,1fr)_minmax(34rem,55%)]">
       <ScrollArea className="-mx-1 hidden min-h-0 min-w-0 xl:flex" viewportClassName={pane} viewportRef={markPrimaryPane}>

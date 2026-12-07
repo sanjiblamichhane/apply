@@ -63,14 +63,15 @@ export function ApplicationsIndex({ beside = false }: { beside?: boolean }) {
   // Top right, beside the title: the count, the search and Board | List (once there's something to find).
   const toolbar = applications.data?.length && pack.data ? (
     <>
-      <p className="text-sm text-muted-foreground" aria-live="polite">
+      {/* Beside an application, room is short: the count is still said, and each column shows its own. */}
+      <p className={beside ? "sr-only" : "whitespace-nowrap text-sm text-muted-foreground"} aria-live="polite">
         {query && shown.length === 0
           ? t("applications.filter.none", { query })
           : t("applications.count", { count: shown.length })}
       </p>
       <SearchField label={t("applications.filter.label")} placeholder={t(forPack("applications.filter.placeholder", currentPack))}
-        defaultValue={query} onChange={(e) => setUrl({ query: e.target.value })} className="w-full sm:w-64" />
-      <ViewSwitcher label={t("applications.view")} value={view} onChange={(v) => setUrl({ view: v })}
+        defaultValue={query} onChange={(e) => setUrl({ query: e.target.value })} className="min-w-32 flex-1 sm:max-w-64" />
+      <ViewSwitcher label={t("applications.view")} value={view} onChange={(v) => setUrl({ view: v })} compact={beside}
         options={[{ value: "board", label: t("applications.view.board"), icon: Board },
                   { value: "list", label: t("applications.view.list"), icon: List }]} />
     </>

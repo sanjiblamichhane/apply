@@ -52,7 +52,11 @@ async def health(rt: Rt) -> s.Health:
         database = False
     storage = await rt.files.reachable()
     return s.Health(
-        status="ok" if database and storage else "degraded", database=database, storage=storage, version=__version__
+        status="ok" if database and storage else "degraded",
+        database=database,
+        storage=storage,
+        version=__version__,
+        web_url=rt.settings.public_url.rstrip("/"),
     )
 
 

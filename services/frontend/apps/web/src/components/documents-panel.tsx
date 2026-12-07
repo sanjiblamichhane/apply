@@ -103,13 +103,7 @@ function DocumentBlock({ applicationId, type, label, documents, loading, title }
         <div className="space-y-3">
           <Claims applicationId={applicationId} document={current} />
           {!editing && state.kind !== "pending" ? <Rewrite applicationId={applicationId} document={current} name={name} /> : null}
-          {editing ? (
-            <Editor applicationId={applicationId} document={current} onDone={() => setEditing(false)} />
-          ) : (
-            <div lang="en" className="space-y-2 rounded-lg border bg-background p-4 text-sm [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:font-semibold [&_h3]:font-semibold [&_li]:ms-5 [&_li]:list-disc">
-              <SafeMarkdown>{current.content_markdown}</SafeMarkdown>
-            </div>
-          )}
+          {/* Above the document, not below it: what can be done with it is in reach without scrolling past it. */}
           <div className="flex flex-wrap gap-2">
             {!editing ? <Button size="sm" variant="outline" className="gap-2" onClick={() => setEditing(true)}><Edit aria-hidden />{t("review.edit")}</Button> : null}
             <Button size="sm" variant="outline" className="gap-2" onClick={() => copy(current)}><Copy aria-hidden />{t("action.copy")}</Button>
@@ -117,6 +111,13 @@ function DocumentBlock({ applicationId, type, label, documents, loading, title }
             <PreviewButton applicationId={applicationId} document={current} name={name}
               filename={downloadName(title, type, current.version).replace(/\.md$/, "")} />
           </div>
+          {editing ? (
+            <Editor applicationId={applicationId} document={current} onDone={() => setEditing(false)} />
+          ) : (
+            <div lang="en" className="space-y-2 rounded-lg border bg-background p-4 text-sm [&_h1]:text-xl [&_h1]:font-semibold [&_h2]:font-semibold [&_h3]:font-semibold [&_li]:ms-5 [&_li]:list-disc">
+              <SafeMarkdown>{current.content_markdown}</SafeMarkdown>
+            </div>
+          )}
           <Reviewed applicationId={applicationId} document={current} />
           {current.generation_ms ? (
             <p className="text-xs text-muted-foreground">

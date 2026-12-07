@@ -1,7 +1,7 @@
 import { ApiError } from "@apply/api";
 import { describe, expect, it } from "vitest";
 
-import { ExtensionApi } from "../../src/api";
+import { ExtensionApi, webAppAt } from "../../src/api";
 
 type Seen = { url: string; auth: string | null; credentials?: RequestCredentials; cookie: string | null };
 
@@ -48,5 +48,22 @@ describe("the extension's API client", () => {
     const bytes = await new ExtensionApi("http://127.0.0.1:8110", "apl_x", impl).pdf("/api/v1/x/pdf", { wait: 1 });
     expect(new TextDecoder().decode(bytes)).toBe("%PDF");
     expect(calls).toBe(3);
+  });
+});
+
+describe("webAppAt", () => {
+  it("is the web app apply at that address names, without a trailing slash, asked without a token or cookie", async () => {
+    const { impl, seen } = fake(() => new Response(JSON.stringify({ web_url: "http://localhost:3310/" }), { status: 200 }));
+    expect(await webAppAt("http://127.0.0.1:8110", impl)).toBe("http://localhost:3310");
+    expect(seen[0]?.url).toBe("http://127.0.0.1:8110/api/v1/health");
+    expect(seen[0]?.auth).toBeNull();
+    expect(seen[0]?.credentials).toBe("omit");
+  });
+
+  it("is null when apply isn't there, answers badly, or names something that isn't a web address", async () => {
+    expect(await webAppAt("http://x", fake(() => new Response("", { status: 503 })).impl)).toBeNull();
+    expect(await webAppAt("http://x", fake(() => new Response("not json", { status: 200 })).impl)).toBeNull();
+    expect(await webAppAt("http://x", fake(() => new Response(JSON.stringify({ web_url: "javascript:alert(1)" }))).impl)).toBeNull();
+    expect(await webAppAt("http://x", (async () => { throw new TypeError("offline"); }) as typeof fetch)).toBeNull();
   });
 });

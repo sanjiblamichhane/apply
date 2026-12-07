@@ -2187,6 +2187,11 @@ export interface components {
             storage: boolean;
             /** Version */
             version: string;
+            /**
+             * Web Url
+             * @description The web app (APPLY_PUBLIC_URL), for a link to it before signing in
+             */
+            web_url: string;
         };
         /** History */
         History: {

@@ -4,6 +4,21 @@ import {
   type Opportunity, type Pack, type Submission,
 } from "@apply/api";
 
+/**
+ * The web app's address, as apply at this API address says (its health check needs no token): for a link to
+ * Settings before the extension is connected. Null when apply doesn't answer there.
+ */
+export async function webAppAt(apiUrl: string, fetchImpl: typeof fetch = (input, init) => fetch(input, init)): Promise<string | null> {
+  try {
+    const response = await fetchImpl(`${apiUrl}/api/v1/health`, { credentials: "omit" });
+    if (!response.ok) return null;
+    const url = ((await response.json()) as { web_url?: unknown }).web_url;
+    return typeof url === "string" && /^https?:\/\//.test(url) ? url.replace(/\/+$/, "") : null;
+  } catch {
+    return null;
+  }
+}
+
 export class ExtensionApi {
   private readonly api;
 

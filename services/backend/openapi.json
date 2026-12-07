@@ -7669,6 +7669,11 @@
           "version": {
             "type": "string",
             "title": "Version"
+          },
+          "web_url": {
+            "type": "string",
+            "title": "Web Url",
+            "description": "The web app (APPLY_PUBLIC_URL), for a link to it before signing in"
           }
         },
         "type": "object",
@@ -7676,7 +7681,8 @@
           "status",
           "database",
           "storage",
-          "version"
+          "version",
+          "web_url"
         ],
         "title": "Health"
       },

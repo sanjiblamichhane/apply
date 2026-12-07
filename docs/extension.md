@@ -38,6 +38,7 @@ cd services/frontend && pnpm --filter @apply/extension build    # → apps/exten
 
 In your browser's extensions page (`chrome://extensions`) → Developer mode → **Load unpacked** → `services/frontend/apps/extension/dist`.
 Then in apply, **Settings → Extension and AI agents → Make a token**, and paste it into the extension's panel.
+The panel's **Open Settings in apply to make a token** link takes you there.
 
 The extension asks only for the side panel, its own storage, the supported job boards and apply's address. Its
 token can read your profiles, read and track applications, and record submissions, nothing else, and you can

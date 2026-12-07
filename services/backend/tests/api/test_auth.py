@@ -146,8 +146,11 @@ async def test_an_expired_session_is_refused(client, owner, rt):
     assert (await client.get("/api/v1/auth/me")).status_code == 401
 
 
-async def test_everything_but_health_needs_a_session(client):
-    assert (await client.get("/api/v1/health")).status_code == 200
+async def test_everything_but_health_needs_a_session(client, rt):
+    health = await client.get("/api/v1/health")
+    assert health.status_code == 200
+    # The web app's address, from the settings: the extension links to it before it has a token.
+    assert health.json()["web_url"] == rt.settings.public_url.rstrip("/")
     for path in (
         "/api/v1/packs",
         "/api/v1/profiles",

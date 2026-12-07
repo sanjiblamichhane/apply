@@ -522,6 +522,7 @@
   "ext.connect.address": "Dirección de apply",
   "ext.connect.address_hint": "Donde se ejecuta la API de apply. En este equipo es http://127.0.0.1:8110.",
   "ext.connect.token": "Token",
+  "ext.connect.open_settings": "Abrir la Configuración de apply para crear un token",
   "ext.connect.submit": "Conectar",
   "ext.connect.permission": "Su navegador le pedirá permiso antes de que la extensión acceda a una dirección distinta de este equipo.",
   "ext.connect.denied": "Sin ese permiso, la extensión no puede acceder a apply en esa dirección.",

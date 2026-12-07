@@ -107,3 +107,59 @@ test.describe("on a laptop screen, with a resume written", () => {
     expect(await pageScroll()).toBeLessThanOrEqual(1);
   });
 });
+
+test("the Applications heading, the search and Board | List share one line, alone and beside an application", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signIn(page);
+  const job = posting("Release Engineer", "Annapurna Apps");
+  await page.getByLabel("Paste a job").fill(job.text);
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: job.title })).toBeVisible();
+
+  const middle = async (locator: import("@playwright/test").Locator) => {
+    const box = (await locator.boundingBox())!;
+    return box.y + box.height / 2;
+  };
+  const sameLine = async (level: 1 | 2) => {
+    const heading = page.getByRole("heading", { level, name: "Applications", exact: true });
+    const search = page.getByRole("searchbox", { name: "Filter applications" });
+    const view = page.getByRole("group", { name: "View" });
+    const y = await middle(heading);
+    expect(Math.abs((await middle(search)) - y)).toBeLessThan(12);
+    expect(Math.abs((await middle(view)) - y)).toBeLessThan(12);
+  };
+  await sameLine(2); // beside the application
+  await page.setViewportSize({ width: 1366, height: 768 }); // a laptop: the board's side is narrower
+  await sameLine(2);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("link", { name: `Close: ${job.title}` }).click();
+  await sameLine(1); // the board alone
+});
+
+test("narrower than the split, the mouse wheel scrolls the page over a written resume; its actions come before it", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await signIn(page);
+  await addProfile(page, "Narrow");
+  await page.goto("/applications");
+  const job = posting("Build Engineer", "Rara Systems");
+  await page.getByLabel("Paste a job").fill(job.text);
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: job.title })).toBeVisible();
+  await page.getByRole("button", { name: /^Write it\W+Resume$/ }).click();
+  const resume = page.getByRole("article", { name: /Resume/ });
+  await expect(resume.getByText("Version 1")).toBeVisible();
+
+  // Edit, Copy, Download and Preview are above the document, not a whole document's scroll below it.
+  const edit = (await resume.getByRole("button", { name: "Edit" }).boundingBox())!;
+  const body = (await resume.getByRole("heading", { level: 1, name: "Sam Rai" }).boundingBox())!;
+  expect(edit.y).toBeLessThan(body.y);
+
+  // No split here: the page is what scrolls, and the wheel over the resume moves it.
+  await expect(page.getByTestId("split-primary")).toBeHidden();
+  const scroller = page.locator("#page-scroller");
+  expect(await scroller.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+  const box = (await resume.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, Math.min(box.y + 40, 700));
+  await page.mouse.wheel(0, 800);
+  await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+});

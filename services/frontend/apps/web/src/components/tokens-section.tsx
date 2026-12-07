@@ -13,7 +13,7 @@ import {
   AlertDialogTitle, AlertDialogTrigger, Badge, Button, Input, Label,
 } from "@apply/ui";
 import { Copy } from "@apply/ui/icons";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Help } from "./help";
@@ -26,10 +26,17 @@ export function TokensSection() {
   const tokens = useTokens();
   const revoke = useRevokeToken();
   const [created, setCreated] = useState<CreatedToken | null>(null);
+  // Linked to as /settings#extension (the extension's "make a token" link): in view, its heading focused.
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (location.hash !== "#extension") return;
+    heading.current?.scrollIntoView({ block: "start" });
+    heading.current?.focus({ preventScroll: true });
+  }, []);
 
   return (
-    <section aria-labelledby="tokens-heading" className="space-y-4 rounded-xl border bg-card p-4">
-      <div className="flex items-center gap-1"><h2 id="tokens-heading" className="text-lg font-semibold">{t("tokens.title")}</h2><Help slug="extension" /></div>
+    <section id="extension" aria-labelledby="tokens-heading" className="scroll-mt-6 space-y-4 rounded-xl border bg-card p-4">
+      <div className="flex items-center gap-1"><h2 id="tokens-heading" ref={heading} tabIndex={-1} className="text-lg font-semibold focus:outline-none">{t("tokens.title")}</h2><Help slug="extension" /></div>
       <p className="text-sm text-muted-foreground">{t("tokens.description")}</p>
       <p className="text-sm text-muted-foreground">{t("tokens.install")}</p>
       <p className="text-sm text-muted-foreground">{t("tokens.agent_description")}</p>

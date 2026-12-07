@@ -93,6 +93,10 @@ export async function openPanel(context: BrowserContext, extensionId: string, bo
 export async function connect(panel: Page, token: string, view: "fill" | "copy" = "fill"): Promise<void> {
   await expect(panel.getByRole("heading", { name: /Connect to apply|apply सँग जोड्नुहोस्/ })).toBeVisible();
   await expect(panel.locator("#address")).toHaveValue(setup.apiUrl);
+  // While it waits for a token: a link to where tokens are made, at the web app apply names (its settings').
+  const make = panel.getByRole("link", { name: /^(Open Settings in apply to make a token|टोकन बनाउन apply को सेटिङ खोल्नुहोस्) \((opens in a new tab|नयाँ ट्याबमा खुल्छ)\)$/ });
+  await expect(make).toHaveAttribute("href", "http://localhost:3310/settings#extension");
+  await expect(make).toHaveAttribute("target", "_blank");
   await panel.locator("#token").fill(token);
   await panel.getByRole("button", { name: /^Connect$|^जोड्नुहोस्$/ }).click();
   // Connected: Copy is what the panel shows first (the account is under Settings).

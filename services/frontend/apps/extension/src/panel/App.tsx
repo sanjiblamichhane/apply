@@ -12,7 +12,7 @@ import { Alert, AlertDescription, AlertTitle, Badge, Button, Input, Label, Logo 
 import { ChevronLeft, Clipboard, ExternalLink, MagicWand, Renew, Settings } from "@apply/ui/icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { ExtensionApi } from "../api";
+import { ExtensionApi, webAppAt } from "../api";
 import { extensionStore } from "../extension-store";
 import {
   cleanApiUrl, DEFAULT_API, forget, isBuiltInApi, loadConnection, localeOverride, saveConnection, type Connection,
@@ -133,12 +133,33 @@ function ThemePicker() {
   );
 }
 
+/**
+ * The web app for the address typed, once it's one the extension may already reach (this computer, or one allowed
+ * before): asked a moment after typing stops. Never asks the browser for permission: that's for Connect.
+ */
+function useWebApp(address: string): string | null {
+  const [found, setFound] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    const apiUrl = cleanApiUrl(address);
+    const timer = setTimeout(async () => {
+      if (!apiUrl) { setFound(null); return; }
+      const allowed = isBuiltInApi(apiUrl) || await chrome.permissions.contains({ origins: [`${apiUrl}/*`] }).catch(() => false);
+      const url = allowed ? await webAppAt(apiUrl) : null;
+      if (live) setFound(url);
+    }, 400);
+    return () => { live = false; clearTimeout(timer); };
+  }, [address]);
+  return found;
+}
+
 function Connect({ onConnected }: { onConnected: (c: Connection) => void }) {
   const { t, error } = useI18n();
   const [address, setAddress] = useState(DEFAULT_API);
   const [token, setToken] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const webUrl = useWebApp(address);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -169,6 +190,12 @@ function Connect({ onConnected }: { onConnected: (c: Connection) => void }) {
       <Logo title={t("app.name")} />
       <h1 className="text-xl font-semibold">{t("ext.connect.title")}</h1>
       <p className="text-muted-foreground">{t("ext.connect.body")}</p>
+      {webUrl && (
+        <a href={`${webUrl}/settings#extension`} target="_blank" rel="noreferrer"
+          className="inline-flex min-h-11 items-center self-start text-sm font-medium text-primary underline underline-offset-4">
+          {t("ext.connect.open_settings")}<span className="sr-only"> {t("action.new_tab")}</span>
+        </a>
+      )}
       <div className="flex flex-col gap-2">
         <Label htmlFor="address">{t("ext.connect.address")}</Label>
         <Input id="address" type="url" value={address} onChange={(e) => setAddress(e.target.value)}

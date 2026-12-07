@@ -24,15 +24,21 @@ export default async function globalSetup() {
   });
 
   // The same standalone server the container image runs, with the API's address given at start (not build).
-  const clean = cleanEnv();
-  if (!process.env.APPLY_E2E_SKIP_BUILD) {
-    execFileSync("pnpm", ["exec", "next", "build"], { cwd: WEB, env: clean as NodeJS.ProcessEnv, stdio: "pipe" });
-    cpSync(`${WEB}/.next/static`, `${WEB}/.next/standalone/apps/web/.next/static`, { recursive: true });
-    if (existsSync(`${WEB}/public`)) cpSync(`${WEB}/public`, `${WEB}/.next/standalone/apps/web/public`, { recursive: true });
+  // Anything failing from here stops the stack first: left running, it would hold the ports and break the next run.
+  try {
+    const clean = cleanEnv();
+    if (!process.env.APPLY_E2E_SKIP_BUILD) {
+      execFileSync("pnpm", ["exec", "next", "build"], { cwd: WEB, env: clean as NodeJS.ProcessEnv, stdio: "pipe" });
+      cpSync(`${WEB}/.next/static`, `${WEB}/.next/standalone/apps/web/.next/static`, { recursive: true });
+      if (existsSync(`${WEB}/public`)) cpSync(`${WEB}/public`, `${WEB}/.next/standalone/apps/web/public`, { recursive: true });
+    }
+    stack.spawn("web", process.execPath, [`${WEB}/.next/standalone/apps/web/server.js`], WEB,
+      { ...clean, PORT: String(WEB_PORT), HOSTNAME: "127.0.0.1", APPLY_API_URL: stack.apiUrl });
+    await waitFor(`http://127.0.0.1:${WEB_PORT}/sign-in`, "the web app");
+  } catch (failure) {
+    await stack.stop();
+    throw failure;
   }
-  stack.spawn("web", process.execPath, [`${WEB}/.next/standalone/apps/web/server.js`], WEB,
-    { ...clean, PORT: String(WEB_PORT), HOSTNAME: "127.0.0.1", APPLY_API_URL: stack.apiUrl });
-  await waitFor(`http://127.0.0.1:${WEB_PORT}/sign-in`, "the web app");
   process.env.APPLY_E2E_MAIL_URL = stack.mailUrl; // for the journeys, which run after this
 
   return () => stack.stop();

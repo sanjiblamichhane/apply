@@ -910,6 +910,7 @@ export const extension = {
     ne: "apply को API चल्ने ठाउँ। यो कम्प्युटरमा http://127.0.0.1:8110 हो।",
   },
   "ext.connect.token": { en: "Token", ne: "टोकन" },
+  "ext.connect.open_settings": { en: "Open Settings in apply to make a token", ne: "टोकन बनाउन apply को सेटिङ खोल्नुहोस्" },
   "ext.connect.submit": { en: "Connect", ne: "जोड्नुहोस्" },
   "ext.connect.permission": {
     en: "Your browser asks before the extension may reach an address other than this computer.",
